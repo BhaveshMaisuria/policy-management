@@ -1,0 +1,40 @@
+services:
+  api:
+    build: .
+    container_name: policy-api
+    ports:
+      - "4000:4000"
+
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      MONGO_URI: mongodb://mongo:27017/policy_db
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+
+    depends_on:
+      - mongo
+      - redis
+
+    restart: always
+
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+  mongo:
+    image: mongo:7
+    container_name: policy-mongo
+    volumes:
+      - mongo-data:/data/db
+    restart: always
+
+  redis:
+    image: redis:7-alpine
+    container_name: policy-redis
+    restart: always
+
+volumes:
+  mongo-data:
